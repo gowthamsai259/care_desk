@@ -14,6 +14,7 @@ type AuthMode = 'login' | 'signup' | 'admin';
 type ChatAck = { ok: boolean; data?: { conversationId: string; assistantMessage: { content: string; created_at: string; kind?: 'notice' | 'urgent'; sources?: Array<{ title: string; url: string }>; appointments?: AppointmentAvailability; bookingConfirmed?: boolean } }; error?: string };
 
 const apiBaseUrl = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api').replace(/\/$/, '');
+const socketServerUrl = new URL(apiBaseUrl, window.location.origin).origin;
 const sessionTokenKey = 'care-desk-session-token';
 
 function logAuthEvent(event: string, details: Record<string, string | number | boolean | undefined> = {}) {
@@ -213,7 +214,7 @@ function App() {
     setMessages((old) => [...old, { role: 'user', text: clean, time: now }]);
     setDraft(''); setBusy(true);
     logAuthEvent('chat_socket_send_started');
-    const socket = io(window.location.origin, { path: '/socket.io', auth: { token: sessionToken }, transports: ['websocket'], timeout: 12000 });
+    const socket = io(socketServerUrl, { path: '/socket.io', auth: { token: sessionToken }, transports: ['websocket'], timeout: 12000 });
     let completed = false;
     const fail = (message: string) => {
       if (completed) return;
