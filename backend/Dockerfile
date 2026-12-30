@@ -11,5 +11,5 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
-EXPOSE 3000
+EXPOSE 8059
 CMD ["node", "dist/main.js"]
