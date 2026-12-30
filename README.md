@@ -20,9 +20,20 @@ Docker Compose runs exactly two application services, `backend` and `frontend`. 
 1. Copy `.env.example` to `.env` and set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a stable random `MODEL_SETTINGS_ENCRYPTION_KEY` of at least 32 characters. On Linux, `HOST_CA_BUNDLE_PATH` defaults to the host CA bundle so backend outbound HTTPS trusts organization proxy certificates. Set it to your CA bundle path if your host uses a different location.
 2. In the Supabase SQL editor, apply [`backend/database/schema.sql`](backend/database/schema.sql), [`backend/database/models.sql`](backend/database/models.sql), [`backend/database/traces.sql`](backend/database/traces.sql), [`backend/database/prompts.sql`](backend/database/prompts.sql), [`backend/database/agents.sql`](backend/database/agents.sql), [`backend/database/calendar.sql`](backend/database/calendar.sql), [`backend/database/directory.sql`](backend/database/directory.sql), and [`backend/database/appointments.sql`](backend/database/appointments.sql). Existing installations should rerun `agents.sql` to update the single-call Supervisor contract while preserving parent overrides.
 3. Run `docker compose up --build`.
-4. Open `http://localhost:5173`; the API health endpoint is `http://localhost:3001/api/health`.
+4. Open `http://localhost:5173`; the API health endpoint is `http://localhost:8059/api/health`.
 
 The backend can also run without Supabase configured, but signup, login, profiles, and chat persistence need the database connection and schema.
+
+## Run local servers with PM2
+
+PM2 can run the NestJS backend and Vite frontend as separate local processes and show their output together. Install PM2 globally once with `npm install -g pm2`, then from the repository root run:
+
+```sh
+pm2 start ecosystem.config.cjs
+pm2 logs
+```
+
+Use `pm2 logs care-desk-backend` or `pm2 logs care-desk-frontend` to filter output. `pm2 status` shows whether both processes are running, and `pm2 stop all` stops them. The backend wrapper loads the root `.env` before starting Nest. Do not run these processes alongside the Docker Compose app because both setups use the same local ports.
 
 ## Deploy to Vercel
 

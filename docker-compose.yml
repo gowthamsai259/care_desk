@@ -2,9 +2,9 @@ services:
   backend:
     build: ./backend
     ports:
-      - "3001:3000"
+      - "8059:8059"
     environment:
-      PORT: 3000
+      PORT: 8059
       FRONTEND_ORIGIN: http://localhost:5173
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
@@ -12,7 +12,7 @@ services:
       GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
       GOOGLE_OAUTH_REFRESH_TOKEN: ${GOOGLE_OAUTH_REFRESH_TOKEN:-}
-      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-http://localhost:3001/api/admin/tools/google-calendar/callback}
+      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-http://localhost:8059/api/admin/tools/google-calendar/callback}
       NODE_EXTRA_CA_CERTS: /run/care-desk/host-ca-bundle.crt
       PINECONE_API_KEY: ${PINECONE_API_KEY:-}
       PINECONE_INDEX: ${PINECONE_INDEX:-}

@@ -92,6 +92,12 @@ function App() {
     }
 
     setStartupPhase('socket');
+    const connectStartedAt = Date.now();
+    logAuthEvent('chat_socket_connect_started', {
+      server: socketServerUrl,
+      path: '/socket.io',
+      transport: 'websocket',
+    });
     const socket = io(socketServerUrl, {
       path: '/socket.io',
       auth: { token: sessionToken },
@@ -101,12 +107,34 @@ function App() {
     });
     chatSocketRef.current = socket;
     socket.on('connect', () => {
-      logAuthEvent('chat_socket_connected');
+      logAuthEvent('chat_socket_connected', {
+        socketId: socket.id,
+        elapsedMs: Date.now() - connectStartedAt,
+        transport: socket.io.engine.transport.name,
+      });
       setStartupPhase('idle');
     });
-    socket.on('connect_error', () => {
-      logAuthEvent('chat_socket_connect_failed');
+    socket.on('connect_error', (error) => {
+      const socketError = error as Error & { description?: unknown; context?: unknown };
+      logAuthEvent('chat_socket_connect_failed', {
+        message: socketError.message,
+        description: socketError.description == null ? undefined : String(socketError.description),
+        context: socketError.context == null ? undefined : String(socketError.context),
+        elapsedMs: Date.now() - connectStartedAt,
+      });
       setStartupPhase('idle');
+    });
+    socket.on('disconnect', (reason) => {
+      logAuthEvent('chat_socket_disconnected', { reason });
+    });
+    socket.io.on('reconnect_attempt', (attempt) => {
+      logAuthEvent('chat_socket_reconnect_attempt', { attempt });
+    });
+    socket.io.on('reconnect_error', (error) => {
+      logAuthEvent('chat_socket_reconnect_failed', { message: error.message });
+    });
+    socket.io.on('reconnect', (attempt) => {
+      logAuthEvent('chat_socket_reconnected', { attempt, socketId: socket.id });
     });
 
     return () => {
